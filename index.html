@@ -3,37 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | IoT Smart Farm</title>
+    <title>IoT Smart Farm Dashboard | Supabase</title>
     <link rel="stylesheet" href="style.css">
+    <!-- โหลด Supabase JS SDK ผ่าน CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <header class="navbar">
-        <div class="nav-left">
-            <div class="brand">🌱 IoT Smart Farm</div>
-            <nav class="nav-links">
-                <a href="index.html" class="active">📊 แผงควบคุม (Dashboard)</a>
-                <a href="manage.html">⚙️ จัดการโรงเรือนและอุปกรณ์</a>
-            </nav>
-        </div>
+        <div class="brand">🌱 IoT Smart Farm Dashboard</div>
         <div class="controls-bar">
-            <span id="userEmailDisplay" class="user-badge">กำลังตรวจสอบสิทธิ์...</span>
-            <button onclick="logout()" class="btn btn-danger-outline">ออกจากระบบ</button>
+            <label for="greenhouseSelect">เลือกโรงเรือน:</label>
+            <select id="greenhouseSelect">
+                <option value="">กำลังโหลดข้อมูล...</option>
+            </select>
+            <button id="refreshBtn" class="btn btn-outline">🔄 รีเฟรชข้อมูล</button>
         </div>
     </header>
 
     <main class="container">
-        <!-- แถบเลือกโรงเรือน -->
-        <div class="filter-bar">
-            <div>
-                <label for="greenhouseSelect"><strong>เลือกโรงเรือน:</strong></label>
-                <select id="greenhouseSelect">
-                    <option value="">กำลังโหลดข้อมูล...</option>
-                </select>
-            </div>
-            <button id="refreshBtn" class="btn btn-green-outline">🔄 รีเฟรชข้อมูล</button>
-        </div>
-
         <!-- ข้อมูลภาพรวมโรงเรือน -->
         <section id="greenhouseInfo" class="info-banner">
             กำลังโหลดรายละเอียดโรงเรือน...
@@ -56,18 +43,19 @@
                 <div class="kpi-card light">
                     <span class="kpi-title">ความเข้มแสง (LDR)</span>
                     <div class="kpi-value" id="valLight">--</div>
-                    <span class="kpi-time">Analog 0 - 4095</span>
+                    <span class="kpi-time" id="timeLight">Analog 0 - 4095</span>
                 </div>
                 <div class="kpi-card vr">
                     <span class="kpi-title">ค่าตัวต้านทาน (VR)</span>
                     <div class="kpi-value" id="valVr">--</div>
-                    <span class="kpi-time">Analog 0 - 4095</span>
+                    <span class="kpi-time" id="timeVr">Analog 0 - 4095</span>
                 </div>
             </div>
         </section>
 
         <!-- ส่วนควบคุมอุปกรณ์และจำลองการส่งค่าจาก ESP32 -->
         <div class="two-col">
+            <!-- แผงควบคุมอุปกรณ์ (Actuators) -->
             <section class="section-block card">
                 <h2>🎛️ ควบคุมอุปกรณ์ (Actuators)</h2>
                 <div id="actuatorControls" class="device-list">
@@ -75,6 +63,7 @@
                 </div>
             </section>
 
+            <!-- จำลองการส่งค่าเซนเซอร์จาก ESP32 -->
             <section class="section-block card">
                 <h2>📡 จำลอง ESP32 ส่งค่าเซนเซอร์</h2>
                 <form id="sensorSimForm" class="sim-form">
@@ -148,7 +137,6 @@
         </div>
     </main>
 
-    <script src="auth.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -1,10 +1,18 @@
+// ==========================================
+// 1. ตั้งค่าการเชื่อมต่อ Supabase
+// ==========================================
+const SUPABASE_URL = 'https://elxbbgoefsshgevjfztw.supabase.co'; // ตรวจสอบ URL ของคุณให้ตรง
+const SUPABASE_ANON_KEY = 'sb_publishable_gSedYNmPU89LeDAD5Rkl8w_ViHdqIE4';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 let currentGreenhouseId = null;
 let currentDevices = [];
 
+// ==========================================
+// 2. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+// ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
-    const session = await requireAuth();
-    if (!session) return;
-
     await loadGreenhouses();
 
     document.getElementById('greenhouseSelect').addEventListener('change', async (e) => {
@@ -16,6 +24,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('sensorSimForm').addEventListener('submit', handleSimulateSensor);
 });
 
+// ==========================================
+// 3. โหลดรายชื่อโรงเรือนทั้งหมด
+// ==========================================
 async function loadGreenhouses() {
     const { data, error } = await db
         .from('greenhouses')
@@ -23,7 +34,8 @@ async function loadGreenhouses() {
         .order('greenhouse_id', { ascending: true });
 
     if (error) {
-        alert('โหลดข้อมูลโรงเรือนไม่สำเร็จ: ' + error.message);
+        alert('เชื่อมต่อ Supabase ไม่สำเร็จ: ' + error.message);
+        console.error(error);
         return;
     }
 
@@ -43,9 +55,13 @@ async function loadGreenhouses() {
     }
 }
 
+// ==========================================
+// 4. โหลดข้อมูลทั้งหมดของโรงเรือนที่เลือก
+// ==========================================
 async function loadDashboardData() {
     if (!currentGreenhouseId) return;
 
+    // 4.1 รายละเอียดโรงเรือน
     const { data: gh } = await db
         .from('greenhouses')
         .select('*')
@@ -62,6 +78,7 @@ async function loadDashboardData() {
         `;
     }
 
+    // 4.2 รายการอุปกรณ์ในโรงเรือน
     const { data: devices } = await db
         .from('devices')
         .select('*')
@@ -73,13 +90,9 @@ async function loadDashboardData() {
     populateSensorDropdown();
 
     const deviceIds = currentDevices.map((d) => d.device_id);
-    if (deviceIds.length === 0) {
-        updateKpiCards([]);
-        renderSensorLogsTable([]);
-        renderActuatorLogsTable([]);
-        return;
-    }
+    if (deviceIds.length === 0) return;
 
+    // 4.3 ประวัติค่าเซนเซอร์
     const { data: sensorLogs } = await db
         .from('sensor_logs')
         .select('*, devices(device_name)')
@@ -90,6 +103,7 @@ async function loadDashboardData() {
     updateKpiCards(sensorLogs || []);
     renderSensorLogsTable(sensorLogs || []);
 
+    // 4.4 ประวัติการทำงานอุปกรณ์ควบคุม
     const { data: actuatorLogs } = await db
         .from('actuator_logs')
         .select('*, devices(device_name)')
@@ -100,6 +114,9 @@ async function loadDashboardData() {
     renderActuatorLogsTable(actuatorLogs || []);
 }
 
+// ==========================================
+// 5. แสดงผลและสั่งงานอุปกรณ์ควบคุม (Actuators)
+// ==========================================
 function renderDeviceControls() {
     const container = document.getElementById('actuatorControls');
     const actuators = currentDevices.filter((d) => d.device_type === 'actuator');
@@ -149,6 +166,9 @@ async function controlActuator(deviceId, powerStatus, deviceName) {
     await loadDashboardData();
 }
 
+// ==========================================
+// 6. จำลอง ESP32 ส่งค่าเซนเซอร์เข้าฐานข้อมูล
+// ==========================================
 function populateSensorDropdown() {
     const select = document.getElementById('simDeviceSelect');
     const sensors = currentDevices.filter((d) => d.device_type === 'sensor');
@@ -184,6 +204,9 @@ async function handleSimulateSensor(e) {
     await loadDashboardData();
 }
 
+// ==========================================
+// 7. อัปเดตการ์ด KPI และตารางประวัติ
+// ==========================================
 function updateKpiCards(logs) {
     const latestTemp = logs.find((l) => l.temperature !== null);
     const latestHumid = logs.find((l) => l.humidity !== null);
